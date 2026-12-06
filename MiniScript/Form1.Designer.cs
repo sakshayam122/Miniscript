@@ -27,7 +27,7 @@ partial class Form1
 
         runButton.Text = "Run";
         runButton.AutoSize = true;
-        runButton.Enabled = false; // Run is enabled when the interpreter is connected.
+        runButton.Click += RunButton_Click;
         layout.Controls.Add(runButton, 0, 0);
 
         editorGroup.Text = "Code editor";
