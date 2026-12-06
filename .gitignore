@@ -1,0 +1,11 @@
+.vs/
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+/CSC260 Final Project Requirements.pdf
+/Project_Proposal-OOP.pdf
+.env
+.env.*
