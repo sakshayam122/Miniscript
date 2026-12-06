@@ -26,3 +26,60 @@ if (context.GetVariable("x") != 20)
 
 Console.Write(context.Output);
 Console.WriteLine("Tree and reassignment checks passed.");
+
+var interpreter = new Interpreter();
+string Run(string source) => interpreter.Execute(interpreter.Parse(source));
+
+void ExpectOutput(string source, string expected)
+{
+    if (Run(source) != expected)
+        throw new Exception($"Unexpected output for {source}");
+}
+
+void ExpectError(string source, string message)
+{
+    try
+    {
+        Run(source);
+    }
+    catch (Exception error) when (error.Message.Contains(message))
+    {
+        return;
+    }
+    throw new Exception($"Expected {message} for {source}");
+}
+
+string newline = Environment.NewLine;
+ExpectOutput("", "");
+ExpectOutput("print 5;", "5" + newline);
+ExpectOutput("print 5 + 3;", "8" + newline);
+ExpectOutput("print 10 - 3 + 2;", "9" + newline);
+ExpectOutput("print 3 - 5;", "-2" + newline);
+ExpectOutput("x = 10; print x;", "10" + newline);
+ExpectOutput("x = 5; y = x + 2; print y;", "7" + newline);
+ExpectOutput("x = 1; x = x + 2; print x;", "3" + newline);
+ExpectOutput("_a2 = 4;\nPrint = _a2; print Print;", "4" + newline);
+ExpectError("print z;", "Undefined variable");
+ExpectError("print 5", "Expected ';'");
+ExpectError("print 5 + ;", "Expected a number or variable");
+ExpectError("print @;", "Unexpected character");
+ExpectError("print 1; junk", "Expected '='");
+ExpectError("print 2147483648;", "Number too large");
+ExpectOutput("x = 5;", "");
+ExpectError("print x;", "Undefined variable");
+
+try
+{
+    interpreter.MaxSteps = 0;
+    throw new Exception("Zero should be rejected.");
+}
+catch (ArgumentOutOfRangeException)
+{
+    Console.WriteLine("Zero step limit rejected.");
+}
+
+interpreter.MaxSteps = 1;
+ExpectOutput("print 1;", "1" + newline);
+ExpectError("print 1; print 2;", "Step limit");
+ExpectError("x = 1; print x;", "Step limit");
+Console.WriteLine("Source, error and step limit checks passed.");

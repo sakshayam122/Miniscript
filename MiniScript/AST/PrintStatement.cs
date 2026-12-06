@@ -13,6 +13,7 @@ public class PrintStatement : Statement
 
     public override void Execute(RuntimeContext context)
     {
+        context.CountStep();
         context.WriteLine(value.Evaluate(context));
     }
 }

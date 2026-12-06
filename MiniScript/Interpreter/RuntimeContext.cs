@@ -6,6 +6,23 @@ public class RuntimeContext
     private readonly Dictionary<string, int> variables = new();
     private readonly System.Text.StringBuilder output = new();
     public string Output => output.ToString();
+    private readonly int maxSteps;
+    private int steps;
+
+    public RuntimeContext(int maxSteps = 1000)
+    {
+        if (maxSteps <= 0)
+            throw new ArgumentOutOfRangeException(nameof(maxSteps), "Step limit must be positive.");
+        this.maxSteps = maxSteps;
+    }
+
+    // Only assignments and prints count. The program block just groups them.
+    public void CountStep()
+    {
+        if (steps >= maxSteps)
+            throw new InvalidOperationException($"Step limit of {maxSteps} exceeded.");
+        steps++;
+    }
 
     public int GetVariable(string name)
     {

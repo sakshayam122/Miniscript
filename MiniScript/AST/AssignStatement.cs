@@ -15,6 +15,7 @@ public class AssignStatement : Statement
 
     public override void Execute(RuntimeContext context)
     {
+        context.CountStep();
         context.SetVariable(name, value.Evaluate(context));
     }
 }

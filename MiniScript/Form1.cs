@@ -21,7 +21,11 @@ public partial class Form1 : Form
             codeTree.ExpandAll();
             outputBox.Text = interpreter.Execute(program);
         }
-        catch (Exception error) when (error is FormatException or InvalidOperationException or OverflowException)
+        catch (OverflowException)
+        {
+            outputBox.Text = "Error: The result is outside the 32-bit integer range.";
+        }
+        catch (Exception error) when (error is FormatException or InvalidOperationException)
         {
             outputBox.Text = "Error: " + error.Message;
         }
