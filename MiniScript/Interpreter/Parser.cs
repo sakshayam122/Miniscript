@@ -1,0 +1,83 @@
+namespace MiniScript;
+
+public class Parser
+{
+    private readonly IReadOnlyList<Token> tokens;
+    private readonly OperatorRegistry operators = new();
+    private int position;
+    private Token Current => tokens[position];
+
+    public Parser(IReadOnlyList<Token> tokens)
+    {
+        this.tokens = tokens;
+    }
+
+    public BlockStatement Parse()
+    {
+        var program = new BlockStatement();
+        while (Current.Kind != TokenType.EndOfFile)
+            program.Add(ParseStatement());
+        return program;
+    }
+
+    private Statement ParseStatement()
+    {
+        Statement statement;
+        if (Match(TokenType.Print))
+        {
+            statement = new PrintStatement(ParseExpression());
+        }
+        else
+        {
+            Token name = Consume(TokenType.Identifier, "Expected an assignment or print statement");
+            Consume(TokenType.Equals, "Expected '=' after the variable name");
+            statement = new AssignStatement(name.Text, ParseExpression());
+        }
+
+        Consume(TokenType.Semicolon, "Expected ';' after the statement");
+        return statement;
+    }
+
+    private Expression ParseExpression()
+    {
+        Expression left = ParsePrimary();
+        // Each new operator uses the whole expression built so far on its left.
+        while (Current.Kind == TokenType.Plus || Current.Kind == TokenType.Minus)
+        {
+            BinaryOperator operation = operators.Lookup(Current.Text);
+            position++;
+            left = new BinaryExpression(left, operation, ParsePrimary());
+        }
+        return left;
+    }
+
+    private Expression ParsePrimary()
+    {
+        Token token = Current;
+        if (Match(TokenType.Number))
+        {
+            if (!int.TryParse(token.Text, out int value))
+                throw new FormatException($"Number too large at position {token.Position}.");
+            return new NumberExpression(value);
+        }
+
+        Consume(TokenType.Identifier, "Expected a number or variable");
+        return new VariableExpression(token.Text);
+    }
+
+    private bool Match(TokenType kind)
+    {
+        if (Current.Kind != kind)
+            return false;
+        position++;
+        return true;
+    }
+
+    private Token Consume(TokenType kind, string message)
+    {
+        Token token = Current;
+        if (!Match(kind))
+            throw new FormatException($"{message} at position {token.Position}.");
+        return token;
+    }
+}
