@@ -24,6 +24,8 @@ public class Parser
     {
         if (Match(TokenType.If))
             return ParseIfStatement();
+        if (Match(TokenType.While))
+            return new WhileStatement(ParseCondition("while"), ParseBlock("Body"));
         if (Current.Kind == TokenType.Else)
             throw new FormatException($"Unexpected 'else' at position {Current.Position}.");
 
@@ -34,7 +36,7 @@ public class Parser
         }
         else
         {
-            Token name = Consume(TokenType.Identifier, "Expected an assignment, 'print' or 'if'");
+            Token name = Consume(TokenType.Identifier, "Expected an assignment, 'print', 'if' or 'while'");
             Consume(TokenType.Equals, "Expected '=' after the variable name");
             statement = new AssignStatement(name.Text, ParseExpression());
         }
@@ -43,11 +45,17 @@ public class Parser
         return statement;
     }
 
-    private IfStatement ParseIfStatement()
+    private Expression ParseCondition(string keyword)
     {
-        Consume(TokenType.LeftParen, "Expected '(' after 'if'");
+        Consume(TokenType.LeftParen, $"Expected '(' after '{keyword}'");
         Expression condition = ParseExpression();
         Consume(TokenType.RightParen, "Expected ')' after the condition");
+        return condition;
+    }
+
+    private IfStatement ParseIfStatement()
+    {
+        Expression condition = ParseCondition("if");
         BlockStatement thenBlock = ParseBlock("Then");
         BlockStatement? elseBlock = Match(TokenType.Else) ? ParseBlock("Else") : null;
         return new IfStatement(condition, thenBlock, elseBlock);

@@ -29,6 +29,7 @@ public class Lexer
                 {
                     "print" => TokenType.Print,
                     "if" => TokenType.If,
+                    "while" => TokenType.While,
                     "else" => TokenType.Else,
                     _ => TokenType.Identifier
                 };

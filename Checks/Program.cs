@@ -109,6 +109,15 @@ if (decision.Label != "If" || decision.Children.Count != 3 ||
     decision.Children[2].Label != "Else")
     throw new Exception("Expected a condition and both branches in the tree.");
 
+ExpectOutput("x = 0; while (x < 3) { print x; x = x + 1; }", $"0{newline}1{newline}2{newline}");
+ExpectOutput("while (0) { print missing; }", "");
+ExpectOutput("whileCount = 2; print whileCount;", "2" + newline);
+ExpectOutput("x = 2; while (x) { if (x == 1) { print x; } x = x - 1; } print x;", $"1{newline}0{newline}");
+ExpectError("while (1) { }", "Step limit");
+ExpectError("while (1) { print 1; }", "Step limit");
+ExpectError("while 1 { }", "Expected '('");
+ExpectError("while (0) {", "Expected '}'");
+
 ExpectError("print z;", "Undefined variable");
 ExpectError("print 5", "Expected ';'");
 ExpectError("print 5 + ;", "Expected a number or variable");
@@ -129,6 +138,7 @@ catch (ArgumentOutOfRangeException)
 }
 
 interpreter.MaxSteps = 1;
+ExpectError("while (1) { print 1; }", "Step limit of 1 exceeded");
 ExpectOutput("print 1;", "1" + newline);
 ExpectError("print 1; print 2;", "Step limit");
 ExpectError("x = 1; print x;", "Step limit");
