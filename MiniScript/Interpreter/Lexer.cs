@@ -29,6 +29,7 @@ public class Lexer
             }
             else
             {
+                bool followedByEquals = position < source.Length && source[position] == '=';
                 kind = current switch
                 {
                     '+' => TokenType.Plus,
@@ -37,10 +38,18 @@ public class Lexer
                     '/' => TokenType.Divide,
                     '(' => TokenType.LeftParen,
                     ')' => TokenType.RightParen,
+                    '=' when followedByEquals => TokenType.EqualEqual,
+                    '!' when followedByEquals => TokenType.NotEqual,
+                    '<' when followedByEquals => TokenType.LessEqual,
+                    '>' when followedByEquals => TokenType.GreaterEqual,
+                    '<' => TokenType.Less,
+                    '>' => TokenType.Greater,
                     '=' => TokenType.Equals,
                     ';' => TokenType.Semicolon,
                     _ => throw new FormatException($"Unexpected character '{current}' at position {start + 1}.")
                 };
+                if (kind is TokenType.EqualEqual or TokenType.NotEqual or TokenType.LessEqual or TokenType.GreaterEqual)
+                    position++;
             }
 
             // Positions in error messages start at 1.

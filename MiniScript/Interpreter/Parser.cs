@@ -40,6 +40,30 @@ public class Parser
 
     private Expression ParseExpression()
     {
+        Expression left = ParseComparison();
+        while (Current.Kind == TokenType.EqualEqual || Current.Kind == TokenType.NotEqual)
+        {
+            BinaryOperator operation = operators.Lookup(Current.Text);
+            position++;
+            left = new BinaryExpression(left, operation, ParseComparison());
+        }
+        return left;
+    }
+
+    private Expression ParseComparison()
+    {
+        Expression left = ParseAddition();
+        while (Current.Kind is TokenType.Less or TokenType.LessEqual or TokenType.Greater or TokenType.GreaterEqual)
+        {
+            BinaryOperator operation = operators.Lookup(Current.Text);
+            position++;
+            left = new BinaryExpression(left, operation, ParseAddition());
+        }
+        return left;
+    }
+
+    private Expression ParseAddition()
+    {
         Expression left = ParseTerm();
         // Each new operator uses the whole expression built so far on its left.
         while (Current.Kind == TokenType.Plus || Current.Kind == TokenType.Minus)

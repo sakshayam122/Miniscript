@@ -10,6 +10,8 @@ public class OperatorRegistry
         Register(new SubtractOperator());
         Register(new MultiplyOperator());
         Register(new DivideOperator());
+        foreach (string symbol in new[] { "<", "<=", ">", ">=", "==", "!=" })
+            Register(new ComparisonOperator(symbol));
     }
 
     public void Register(BinaryOperator operation)

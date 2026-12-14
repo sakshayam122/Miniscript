@@ -78,6 +78,20 @@ ExpectOutput("x = 10; print x;", "10" + newline);
 ExpectOutput("x = 5; y = x + 2; print y;", "7" + newline);
 ExpectOutput("x = 1; x = x + 2; print x;", "3" + newline);
 ExpectOutput("_a2 = 4;\nPrint = _a2; print Print;", "4" + newline);
+
+ExpectOutput("print 3 < 5;", "1" + newline);
+ExpectOutput("print 4 >= 4;", "1" + newline);
+ExpectOutput("print 5 != 5;", "0" + newline);
+ExpectOutput("print 2 + 3 == 5;", "1" + newline);
+ExpectOutput("print 3 > 7;", "0" + newline);
+ExpectOutput("x = 3; print x == 3;", "1" + newline);
+ExpectOutput("x=2<=2; print x;", "1" + newline);
+ExpectOutput("print 0 == 3 < 2;", "1" + newline);
+ExpectOutput("print 3 < 2 < 1;", "1" + newline);
+ExpectOutput("print -2 * 3 >= 1 - 4;", "0" + newline);
+ExpectError("print 3 ! 4;", "Unexpected character");
+ExpectError("print 3 == ;", "Expected a number or variable");
+
 ExpectError("print z;", "Undefined variable");
 ExpectError("print 5", "Expected ';'");
 ExpectError("print 5 + ;", "Expected a number or variable");
