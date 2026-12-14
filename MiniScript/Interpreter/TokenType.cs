@@ -2,5 +2,5 @@ namespace MiniScript;
 
 public enum TokenType
 {
-    Number, Identifier, Print, Plus, Minus, Equals, Semicolon, EndOfFile
+    Number, Identifier, Print, Plus, Minus, Multiply, Divide, Equals, Semicolon, EndOfFile
 }

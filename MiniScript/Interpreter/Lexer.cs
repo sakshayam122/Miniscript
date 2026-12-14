@@ -33,6 +33,8 @@ public class Lexer
                 {
                     '+' => TokenType.Plus,
                     '-' => TokenType.Minus,
+                    '*' => TokenType.Multiply,
+                    '/' => TokenType.Divide,
                     '=' => TokenType.Equals,
                     ';' => TokenType.Semicolon,
                     _ => throw new FormatException($"Unexpected character '{current}' at position {start + 1}.")

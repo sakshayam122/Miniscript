@@ -40,9 +40,21 @@ public class Parser
 
     private Expression ParseExpression()
     {
-        Expression left = ParsePrimary();
+        Expression left = ParseTerm();
         // Each new operator uses the whole expression built so far on its left.
         while (Current.Kind == TokenType.Plus || Current.Kind == TokenType.Minus)
+        {
+            BinaryOperator operation = operators.Lookup(Current.Text);
+            position++;
+            left = new BinaryExpression(left, operation, ParseTerm());
+        }
+        return left;
+    }
+
+    private Expression ParseTerm()
+    {
+        Expression left = ParsePrimary();
+        while (Current.Kind == TokenType.Multiply || Current.Kind == TokenType.Divide)
         {
             BinaryOperator operation = operators.Lookup(Current.Text);
             position++;

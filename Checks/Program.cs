@@ -52,6 +52,13 @@ void ExpectError(string source, string message)
 string newline = Environment.NewLine;
 ExpectOutput("", "");
 ExpectOutput("print 5;", "5" + newline);
+ExpectOutput("print 2 * 3;", "6" + newline);
+ExpectOutput("print 8 / 2;", "4" + newline);
+ExpectOutput("print 7 / 2;", "3" + newline);
+ExpectOutput("print 2 + 3 * 4;", "14" + newline);
+ExpectOutput("print 20 / 2 / 2;", "5" + newline);
+ExpectOutput("x = 0 - 7; print x / 2;", "-3" + newline);
+ExpectError("print 5 / 0;", "Cannot divide by zero");
 ExpectOutput("print 5 + 3;", "8" + newline);
 ExpectOutput("print 10 - 3 + 2;", "9" + newline);
 ExpectOutput("print 3 - 5;", "-2" + newline);

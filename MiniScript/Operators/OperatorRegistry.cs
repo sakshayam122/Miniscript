@@ -8,6 +8,8 @@ public class OperatorRegistry
     {
         Register(new AddOperator());
         Register(new SubtractOperator());
+        Register(new MultiplyOperator());
+        Register(new DivideOperator());
     }
 
     public void Register(BinaryOperator operation)
