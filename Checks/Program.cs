@@ -92,6 +92,23 @@ ExpectOutput("print -2 * 3 >= 1 - 4;", "0" + newline);
 ExpectError("print 3 ! 4;", "Unexpected character");
 ExpectError("print 3 == ;", "Expected a number or variable");
 
+ExpectOutput("if (2 < 3) { print 1; } else { print missing; }", "1" + newline);
+ExpectOutput("if (0) { print missing; } else { print 7; }", "7" + newline);
+ExpectOutput("if (0) { print 99; }", "");
+ExpectOutput("if (-1) { print 1; }", "1" + newline);
+ExpectOutput("x = 2; if (x) { if (x == 2) { x = 5; } } print x;", "5" + newline);
+ExpectOutput("if (1) {} else {} print 4;", "4" + newline);
+ExpectOutput("iffy = 1; elsewhere = 2; print iffy + elsewhere;", "3" + newline);
+ExpectError("if (1) { print 1;", "Expected '}'");
+ExpectError("if (1) print 1;", "Expected '{'");
+ExpectError("else { print 1; }", "Unexpected 'else'");
+
+AstNode decision = interpreter.Parse("if (1) { print 2; } else { print 3; }").Children[0];
+if (decision.Label != "If" || decision.Children.Count != 3 ||
+    decision.Children[0].Label != "Number: 1" || decision.Children[1].Label != "Then" ||
+    decision.Children[2].Label != "Else")
+    throw new Exception("Expected a condition and both branches in the tree.");
+
 ExpectError("print z;", "Undefined variable");
 ExpectError("print 5", "Expected ';'");
 ExpectError("print 5 + ;", "Expected a number or variable");

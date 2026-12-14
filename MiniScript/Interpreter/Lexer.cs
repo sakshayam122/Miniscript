@@ -25,7 +25,13 @@ public class Lexer
                 while (position < source.Length &&
                     (char.IsLetterOrDigit(source[position]) || source[position] == '_'))
                     position++;
-                kind = source[start..position] == "print" ? TokenType.Print : TokenType.Identifier;
+                kind = source[start..position] switch
+                {
+                    "print" => TokenType.Print,
+                    "if" => TokenType.If,
+                    "else" => TokenType.Else,
+                    _ => TokenType.Identifier
+                };
             }
             else
             {
@@ -38,6 +44,8 @@ public class Lexer
                     '/' => TokenType.Divide,
                     '(' => TokenType.LeftParen,
                     ')' => TokenType.RightParen,
+                    '{' => TokenType.LeftBrace,
+                    '}' => TokenType.RightBrace,
                     '=' when followedByEquals => TokenType.EqualEqual,
                     '!' when followedByEquals => TokenType.NotEqual,
                     '<' when followedByEquals => TokenType.LessEqual,

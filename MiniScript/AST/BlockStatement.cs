@@ -3,7 +3,13 @@ namespace MiniScript;
 public class BlockStatement : Statement
 {
     private readonly List<Statement> statements = new();
-    public override string Label => "Program";
+    public override string Label { get; }
+
+    public BlockStatement(string label = "Program")
+    {
+        Label = label;
+    }
+
     public override IReadOnlyList<AstNode> Children => statements.AsReadOnly();
 
     public void Add(Statement statement) => statements.Add(statement);

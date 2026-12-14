@@ -16,7 +16,7 @@ public class RuntimeContext
         this.maxSteps = maxSteps;
     }
 
-    // Only assignments and prints count. The program block just groups them.
+    // Blocks group statements, so the block itself does not use a step.
     public void CountStep()
     {
         if (steps >= maxSteps)

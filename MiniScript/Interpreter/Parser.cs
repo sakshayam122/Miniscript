@@ -22,6 +22,11 @@ public class Parser
 
     private Statement ParseStatement()
     {
+        if (Match(TokenType.If))
+            return ParseIfStatement();
+        if (Current.Kind == TokenType.Else)
+            throw new FormatException($"Unexpected 'else' at position {Current.Position}.");
+
         Statement statement;
         if (Match(TokenType.Print))
         {
@@ -29,13 +34,33 @@ public class Parser
         }
         else
         {
-            Token name = Consume(TokenType.Identifier, "Expected an assignment or print statement");
+            Token name = Consume(TokenType.Identifier, "Expected an assignment, 'print' or 'if'");
             Consume(TokenType.Equals, "Expected '=' after the variable name");
             statement = new AssignStatement(name.Text, ParseExpression());
         }
 
         Consume(TokenType.Semicolon, "Expected ';' after the statement");
         return statement;
+    }
+
+    private IfStatement ParseIfStatement()
+    {
+        Consume(TokenType.LeftParen, "Expected '(' after 'if'");
+        Expression condition = ParseExpression();
+        Consume(TokenType.RightParen, "Expected ')' after the condition");
+        BlockStatement thenBlock = ParseBlock("Then");
+        BlockStatement? elseBlock = Match(TokenType.Else) ? ParseBlock("Else") : null;
+        return new IfStatement(condition, thenBlock, elseBlock);
+    }
+
+    private BlockStatement ParseBlock(string label)
+    {
+        Consume(TokenType.LeftBrace, "Expected '{' to start the block");
+        var block = new BlockStatement(label);
+        while (Current.Kind != TokenType.RightBrace && Current.Kind != TokenType.EndOfFile)
+            block.Add(ParseStatement());
+        Consume(TokenType.RightBrace, "Expected '}' to close the block");
+        return block;
     }
 
     private Expression ParseExpression()
