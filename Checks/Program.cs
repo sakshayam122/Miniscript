@@ -52,6 +52,18 @@ void ExpectError(string source, string message)
 string newline = Environment.NewLine;
 ExpectOutput("", "");
 ExpectOutput("print 5;", "5" + newline);
+ExpectOutput("print (2 + 3) * 4;", "20" + newline);
+ExpectOutput("print -5 + 2;", "-3" + newline);
+ExpectOutput("print -(2 + 3);", "-5" + newline);
+ExpectOutput("print 3 * -2;", "-6" + newline);
+ExpectOutput("x = 3; print 1 - --x;", "-2" + newline);
+ExpectOutput("print ((2 + 3) * 4) / -3;", "-6" + newline);
+ExpectError("print (2 + 3;", "Expected ')'");
+ExpectError("print -;", "Expected a number or variable");
+
+AstNode negation = interpreter.Parse("print -(2 + 3);").Children[0].Children[0];
+if (negation.Label != "Negate" || negation.Children.Count != 1 || negation.Children[0].Label != "+")
+    throw new Exception("Expected the sum to be the child of the negation.");
 ExpectOutput("print 2 * 3;", "6" + newline);
 ExpectOutput("print 8 / 2;", "4" + newline);
 ExpectOutput("print 7 / 2;", "3" + newline);

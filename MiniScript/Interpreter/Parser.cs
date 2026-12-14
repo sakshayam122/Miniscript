@@ -53,19 +53,33 @@ public class Parser
 
     private Expression ParseTerm()
     {
-        Expression left = ParsePrimary();
+        Expression left = ParseUnary();
         while (Current.Kind == TokenType.Multiply || Current.Kind == TokenType.Divide)
         {
             BinaryOperator operation = operators.Lookup(Current.Text);
             position++;
-            left = new BinaryExpression(left, operation, ParsePrimary());
+            left = new BinaryExpression(left, operation, ParseUnary());
         }
         return left;
+    }
+
+    private Expression ParseUnary()
+    {
+        if (Match(TokenType.Minus))
+            return new UnaryExpression(ParseUnary());
+        return ParsePrimary();
     }
 
     private Expression ParsePrimary()
     {
         Token token = Current;
+        if (Match(TokenType.LeftParen))
+        {
+            Expression expression = ParseExpression();
+            Consume(TokenType.RightParen, "Expected ')' after the expression");
+            return expression;
+        }
+
         if (Match(TokenType.Number))
         {
             if (!int.TryParse(token.Text, out int value))
