@@ -27,7 +27,7 @@ public class Parser
         if (Match(TokenType.While))
             return new WhileStatement(ParseCondition("while"), ParseBlock("Body"));
         if (Current.Kind == TokenType.Else)
-            throw new FormatException($"Unexpected 'else' at position {Current.Position}.");
+            throw new FormatException($"Unexpected 'else' on line {Current.Line}.");
 
         Statement statement;
         if (Match(TokenType.Print))
@@ -140,11 +140,11 @@ public class Parser
         if (Match(TokenType.Number))
         {
             if (!int.TryParse(token.Text, out int value))
-                throw new FormatException($"Number too large at position {token.Position}.");
+                throw new FormatException($"Number too large on line {token.Line}. The largest integer literal is 2147483647.");
             return new NumberExpression(value);
         }
 
-        Consume(TokenType.Identifier, "Expected a number or variable");
+        Consume(TokenType.Identifier, "Expected a number or variable, '(' or unary '-'");
         return new VariableExpression(token.Text);
     }
 
@@ -160,7 +160,12 @@ public class Parser
     {
         Token token = Current;
         if (!Match(kind))
-            throw new FormatException($"{message} at position {token.Position}.");
+        {
+            // A missing semicolon belongs to the statement that just ended.
+            int line = kind == TokenType.Semicolon ? tokens[position - 1].Line : token.Line;
+            string found = token.Kind == TokenType.EndOfFile ? "end of input" : $"'{token.Text}'";
+            throw new FormatException($"Line {line}: {message}. Found {found}.");
+        }
         return token;
     }
 }

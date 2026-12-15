@@ -7,7 +7,18 @@ public partial class Form1 : Form
     public Form1()
     {
         InitializeComponent();
-        codeEditor.Text = "x = 10;\r\ny = x + 5;\r\nprint y;\r\nprint y - 3;";
+        codeEditor.Text = """
+            x = 2;
+            while (x <= 5) {
+                if (x == 3) {
+                    print x * 10;
+                } else {
+                    print (x + 1) * 2;
+                }
+                x = x + 1;
+            }
+            print x;
+            """;
     }
 
     private void RunButton_Click(object? sender, EventArgs e)
@@ -19,6 +30,7 @@ public partial class Form1 : Form
             BlockStatement program = interpreter.Parse(codeEditor.Text);
             codeTree.Nodes.Add(BuildTree(program));
             codeTree.ExpandAll();
+            codeTree.TopNode = codeTree.Nodes[0];
             outputBox.Text = interpreter.Execute(program);
         }
         catch (OverflowException)

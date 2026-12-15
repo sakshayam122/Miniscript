@@ -118,6 +118,10 @@ ExpectError("while (1) { print 1; }", "Step limit");
 ExpectError("while 1 { }", "Expected '('");
 ExpectError("while (0) {", "Expected '}'");
 
+ExpectError("print 1;\r\nprint @;", "on line 2");
+ExpectError("print 1\nprint 2;", "Line 1: Expected ';'");
+ExpectError("print 1;\nprint 2 + ;", "Line 2: Expected a number");
+ExpectError("print 1;\rprint 2147483648;", "on line 2");
 ExpectError("print z;", "Undefined variable");
 ExpectError("print 5", "Expected ';'");
 ExpectError("print 5 + ;", "Expected a number or variable");
