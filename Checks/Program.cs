@@ -50,6 +50,33 @@ void ExpectError(string source, string message)
 }
 
 string newline = Environment.NewLine;
+// Run both demos from source so the lexer and parser are tested together.
+ExpectOutput("x = 10; y = x + 5; print y; print y - 3;", $"15{newline}12{newline}");
+string demo = """
+    x = 2;
+    while (x <= 5) {
+        if (x == 3) {
+            print x * 10;
+        } else {
+            print (x + 1) * 2;
+        }
+        x = x + 1;
+    }
+    print x;
+    """;
+ExpectOutput(demo, $"6{newline}30{newline}10{newline}12{newline}6{newline}");
+
+AstNode loop = interpreter.Parse(demo).Children[1];
+if (loop.Label != "While" || loop.Children.Count != 2 ||
+    loop.Children[0].Label != "<=" || loop.Children[1].Label != "Body" ||
+    loop.Children[1].Children[0].Label != "If")
+    throw new Exception("Expected a loop with a condition and a nested if statement.");
+
+ExpectOutput("if (0) { print 1 / 0; } else { result = 7; } print result;", "7" + newline);
+ExpectError("x = 9; print 1 / 0;", "Cannot divide by zero");
+ExpectError("print x;", "Undefined variable");
+Console.WriteLine("Both demos, nested tree and fresh-run checks passed.");
+
 ExpectOutput("", "");
 ExpectOutput("print 5;", "5" + newline);
 ExpectOutput("print (2 + 3) * 4;", "20" + newline);
@@ -140,6 +167,15 @@ catch (ArgumentOutOfRangeException)
 {
     Console.WriteLine("Zero step limit rejected.");
 }
+
+// One assignment, one loop iteration and one update use exactly three steps.
+string countdown = "x = 1; while (x) { x = x - 1; }";
+interpreter.MaxSteps = 3;
+ExpectOutput(countdown, "");
+interpreter.MaxSteps = 2;
+ExpectError(countdown, "Step limit of 2 exceeded");
+ExpectError("while (1) {}", "Step limit of 2 exceeded");
+ExpectOutput("print 1; print 2;", $"1{newline}2{newline}");
 
 interpreter.MaxSteps = 1;
 ExpectError("while (1) { print 1; }", "Step limit of 1 exceeded");
