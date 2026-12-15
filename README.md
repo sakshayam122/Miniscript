@@ -1,31 +1,45 @@
 # MiniScript
 
-MiniScript is my final project for CSC260. It's a small Windows app that runs a simple programming language. So far, it can store numbers in variables, add and subtract them, and print the results.
+MiniScript is my final project for CSC260. It's a small interpreter I built using C# and Windows Forms to understand how a programming language works and how different classes work together.
 
-The idea is to see how C# classes can work together to run a program. The tree on the right shows how MiniScript breaks up the code.
+You can write code on the left, see how it is broken down into a tree on the right, and see the output at the bottom.
+
+## What it can do
+
+- Store and update variables
+- Add, subtract, multiply and divide
+- Use parentheses and negative numbers
+- Compare values
+- Run if/else statements and while loops
+- Print results and display errors
 
 ## How to run it
 
-1. Open `MiniScript.sln` in Visual Studio on Windows. You'll need the .NET 10 SDK and Windows Forms support.
-2. Press F5 to open the app.
-3. Click **Run** to try the example that's already in the editor.
+1. Open `MiniScript.sln` in Visual Studio.
+2. Make sure you have .NET 10 and Windows Forms support installed.
+3. Press F5 to start the application.
+4. Click Run to execute the code.
 
 ## Example
 
 ```text
-x = 10;
-y = x + 5;
-print y;
-print y - 3;
+x = 1;
+while (x <= 5) {
+    print x;
+    x = x + 1;
+}
 ```
 
-You should see this at the bottom of the window.
+## Output
 
 ```text
-15
-12
+1
+2
+3
+4
+5
 ```
 
-Try changing `x` to a different number and clicking **Run** again. Each statement needs a semicolon at the end, and variables start fresh every time you run the code.
+## Limitations
 
-Right now, MiniScript only works with whole numbers. Multiplication, division, if/else statements and loops are still on my list.
+MiniScript only works with whole numbers. It also has a step limit to prevent infinite loops from running forever.
